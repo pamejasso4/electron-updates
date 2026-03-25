@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline'; object-src 'self';" />
+    <title>Markdown Editor</title>
+    
+    <link rel="stylesheet" href="./node_modules/simplemde/dist/simplemde.min.css">
+    <script src="./node_modules/simplemde/dist/simplemde.min.js"></script>
+    <style>
+        html, body { height: 100%; display: flex; flex: 1; flex-direction: column; margin: 0; }
+        .CodeMirror { flex: 1; }
+    </style>    
+</head>
+<body ondrop="dropHandler(event);" ondragover="dragOverHandler(event);">
+
+    <textarea id="editor"></textarea>
+
+    <script>
+        var editor = new SimpleMDE({
+            element: document.getElementById('editor'),
+            spellChecker: false
+        });
+
+        const { ipcRenderer } = require('electron');
+
+        ipcRenderer.on('editor-event', (event, arg) => {
+            if (arg === 'toggle-bold') editor.toggleBold();
+            if (arg === 'save') {
+                ipcRenderer.send('editor-reply', 'Received save');
+                ipcRenderer.send('save', editor.value());
+            }
+        });
+
+        ipcRenderer.on('load', (event, content) => {
+            if (content) editor.value(content);
+        });
+
+        ipcRenderer.send('editor-reply', 'Page Loaded');
+
+
+        function dragOverHandler(event) {
+    event.preventDefault();
+  }
+
+  function dropHandler(event) {
+    event.preventDefault(); 
+    console.log('File(s) dropped');
+
+    if (event.dataTransfer.items) {
+      if (event.dataTransfer.items[0].kind === 'file') {
+        var file = event.dataTransfer.items[0].getAsFile();
+        
+        var reader = new FileReader();
+        
+        reader.onload = e => {
+          
+          console.log("Contenido leído:", e.target.result);
+          
+          
+          editor.value(e.target.result); 
+        };
+
+        reader.readAsText(file);
+      }
+    }
+  }
+    </script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+{
+  "name": "markdown-editor",
+  "version": "1.1.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "start": "set DEBUG=true && electron .",
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "publish:github": "electron-builder --win -p always",
+    "publish:windows": "electron-builder --win -p always"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/pamejasso4/electron-updates"
+  },
+  "build": {
+    "publish": {
+      "provider": "github",
+      "owner": "pamejasso4",
+      "repo": "electron-updates"
+    }
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "electron": "^41.0.3",
+    "electron-builder": "^26.8.1"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.3",
+    "simplemde": "^1.11.2"
+  }
+}
